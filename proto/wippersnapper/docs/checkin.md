@@ -26,27 +26,13 @@ The v2 Check-In API uses message envelopes:
 - **total_gpio_pins** - Number of GPIO pins on the device
 - **total_analog_pins** - Number of analog pins on the device
 - **reference_voltage** - Hardware's default ADC reference voltage
-- **component_adds** - `ComponentAdds` message containing all pre-configured components
+- **component_adds** - `ws.components.Add` message containing all pre-configured components (see [components.md](components.md))
 - **sleep_enabled** - Whether sleep mode is enabled
 - **sleep_config** - Sleep configuration (if enabled)
 
-### ComponentAdds
+### Pre-configured Components
 
-Contains separate repeated fields for each component type to initialize during check-in:
-
-```protobuf
-message ComponentAdds {
-  repeated ws.digital.Add digital_adds    = 1;
-  repeated ws.analog.Add analog_adds      = 2;
-  repeated ws.servo.Add servo_adds            = 3;
-  repeated ws.pwm.Add pwm_adds                = 4;
-  repeated ws.pixels.Add pixels_adds          = 5;
-  repeated ws.ds18x20.Add ds18x20_adds        = 6;
-  repeated ws.uart.Add uart_adds              = 7;
-  repeated ws.i2c.DeviceAddOrReplace i2c_adds = 8;
-  repeated ws.display.Add display_adds        = 9;
-}
-```
+Field `component_adds` uses `ws.components.Add`, defined in [components.proto](components.md). It contains separate repeated fields for each component type to initialize during check-in. The same message can also be sent outside of check-in via `ws.signal.BrokerToDevice.components`.
 
 Each component's `Add` message may include an optional initial `write` field for setting the component's initial state.
 
@@ -88,7 +74,7 @@ Device->>Analog IO: Configure total_analog_pins and reference_voltage
 
 ### Process: Component Initialization
 
-The device processes each component list in `ComponentAdds`:
+The device processes each component list in `component_adds`:
 
 ```mermaid
 sequenceDiagram

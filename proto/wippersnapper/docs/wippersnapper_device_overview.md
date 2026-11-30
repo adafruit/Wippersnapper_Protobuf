@@ -166,21 +166,23 @@ This signals the device has finished initialization and is ready for normal oper
 
 ## 3. Component Registration Details
 
-### ComponentAdds Message Structure
+### ws.components.Add Message Structure
 
-The `ComponentAdds` message contains separate repeated fields for each component type:
+The `ws.components.Add` message ([components.md](components.md)) contains separate repeated fields for each component type. It is delivered in `checkin.Response.component_adds` during check-in, or at any time via the top-level `ws.signal.BrokerToDevice.components` (e.g. Adafruit IO Autoconfig / magic.json):
 
 ```protobuf
-message ComponentAdds {
-  repeated ws.digital.Add digital_adds    = 1;
-  repeated ws.analog.Add analog_adds      = 2;
-  repeated ws.servo.Add servo_adds            = 3;
-  repeated ws.pwm.Add pwm_adds               = 4;
-  repeated ws.pixels.Add pixels_adds          = 5;
-  repeated ws.ds18x20.Add ds18x20_adds        = 6;
-  repeated ws.uart.Add uart_adds              = 7;
-  repeated ws.i2c.DeviceAddOrReplace i2c_adds = 8;
-  repeated ws.display.Add display_adds        = 9;
+message Add {
+  repeated ws.digital.Add digital_adds     = 1;
+  repeated ws.analog.Add analog_adds       = 2;
+  repeated ws.servo.Add servo_adds         = 3;
+  repeated ws.pwm.Add pwm_adds             = 4;
+  repeated ws.pixels.Add pixels_adds       = 5;
+  repeated ws.ds18x20.Add ds18x20_adds     = 6;
+  repeated ws.uart.Add uart_adds           = 7;
+  repeated ws.i2c.Add i2c_adds             = 8;
+  repeated ws.display.Add display_adds     = 9;
+  repeated ws.expander.Add expander_adds   = 10;
+  repeated ws.telemetry.Add telemetry_adds = 11;
 }
 ```
 
@@ -286,6 +288,7 @@ After initial check-in, components can be added dynamically during operation:
 **Difference:**
 - **At Check-In**: Components sent in `component_adds` array during check-in response
 - **At Runtime**: Components sent as individual B2D messages
+- **At Runtime (bulk)**: Multiple components sent at once via `ws.signal.BrokerToDevice.components` (e.g. Autoconfig / magic.json)
 
 ### 5.2 Digital GPIO Input (Button) - Runtime Addition
 

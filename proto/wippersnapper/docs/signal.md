@@ -19,6 +19,7 @@ message BrokerToDevice {
     // Device Interactions
     ws.checkin.B2D checkin     = 20;
     ws.sleep.B2D sleep         = 21;
+    ws.components.B2D components = 22;
 
     // Component Interactions
     ws.digital.B2D digital = 30;
@@ -114,6 +115,7 @@ Device->>Device: Set pin D13 HIGH
 | 10 | error | ws.error | B2D | D2B |
 | 20 | checkin | ws.checkin | Response | Request, Complete |
 | 21 | sleep | ws.sleep | - | - |
+| 22 | components | ws.components | Add | - |
 | 30 | digital | ws.digital | Add, Remove, Write | Event |
 | 31 | analog | ws.analog | Add, Remove | Event |
 | 32 | servo | ws.servo | Add, Remove, Write | Added |
@@ -128,5 +130,6 @@ Device->>Device: Set pin D13 HIGH
 ## Related Documentation
 
 - [checkin.md](checkin.md) - Device registration and component initialization
+- [components.md](components.md) - Bulk component initialization (and future modification/teardown)
 - [wippersnapper_device_overview.md](wippersnapper_device_overview.md) - Complete device flow
 - Individual component docs: [digital](digital.md), [analog](analog.md), [i2c](i2c.md), [display](display.md), [pwm](pwm.md), [servo](servo.md), [pixels](pixels.md), [ds18x20](ds18x20.md), [uart](uart.md)
