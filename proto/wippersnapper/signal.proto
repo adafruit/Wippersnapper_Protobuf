@@ -5,6 +5,7 @@ package ws.signal;
 import "error.proto";
 import "expander.proto";
 import "checkin.proto";
+import "componentadds.proto";
 import "telemetry.proto";
 import "analog.proto";
 import "digital.proto";
@@ -32,6 +33,7 @@ message BrokerToDevice {
     // Device Interactions
     ws.checkin.B2D checkin     = 20;
     ws.sleep.B2D sleep         = 21;
+    ws.componentadds.B2D componentadds = 22;
 
     // Component Interactions
     ws.digital.B2D digital     = 30;

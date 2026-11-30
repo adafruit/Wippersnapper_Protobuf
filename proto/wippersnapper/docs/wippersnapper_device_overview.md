@@ -61,19 +61,19 @@ Boards->>IO: Board definition found
 
 IO->>IO: Load stored components<br/>for this device
 
-IO->>Device: ws.checkin.B2D {<br/>  response: {<br/>    response: R_OK,<br/>    total_gpio_pins: 20,<br/>    total_analog_pins: 6,<br/>    reference_voltage: 3.3,<br/>    component_adds: {<br/>      digital_adds: [{<br/>        pin: "D13",<br/>        gpio_direction: D_OUTPUT,<br/>        write: { pin: "D13", value: ... }<br/>      }],<br/>      i2c_adds: [{<br/>        device_description: {device_address: 0x77},<br/>        device_name: "bme280",<br/>        device_period: 60.0,<br/>        device_sensor_types: [TEMPERATURE, HUMIDITY]<br/>      }]<br/>    }<br/>  }<br/>}
+IO->>Device: ws.checkin.B2D {<br/>  response: {<br/>    response: R_OK,<br/>    total_gpio_pins: 20,<br/>    total_analog_pins: 6,<br/>    reference_voltage: 3.3,<br/>    componentadds: {<br/>      digital_adds: [{<br/>        pin: "D13",<br/>        gpio_direction: D_OUTPUT,<br/>        write: { pin: "D13", value: ... }<br/>      }],<br/>      i2c_adds: [{<br/>        device_description: {device_address: 0x77},<br/>        device_name: "bme280",<br/>        device_period: 60.0,<br/>        device_sensor_types: [TEMPERATURE, HUMIDITY]<br/>      }]<br/>    }<br/>  }<br/>}
 
 Note over Device: PHASE 2: Component Initialization
 
 Device->>Device: Configure GPIO controller<br/>(20 pins, 3.3V)
 Device->>Device: Configure Analog controller<br/>(6 pins, 3.3V ref)
 
-Note over Device: Process component_adds[0]: Digital Pin
+Note over Device: Process componentadds[0]: Digital Pin
 
 Device->>LED: Configure D13 as OUTPUT
 LED->>Device: Pin configured, initial value: LOW
 
-Note over Device: Process component_adds[1]: I2C Sensor
+Note over Device: Process componentadds[1]: I2C Sensor
 
 Device->>Device: Initialize I2C bus
 Device->>Device: Initialize BME280 at 0x77
@@ -109,7 +109,7 @@ Note over Device,IO: System continues operating...
 1. **Boot Phase**: Device initializes and loads any local persistent config
 2. **Check-In Request**: Device identifies itself to IO with hardware_uid and firmware version
 3. **Check-In Response**: IO returns board capabilities AND all configured components
-4. **Component Initialization**: Device processes each component in `component_adds` array
+4. **Component Initialization**: Device processes each component in `componentadds` array
 5. **Complete Signal**: Device signals it's ready for normal operation
 6. **First Write**: User triggers the first write operation (LED ON)
 7. **Sensor Data**: I2C sensor sends periodic data
@@ -141,7 +141,7 @@ ws.checkin.B2D {
     reference_voltage: 3.3,
 
     // All pre-configured components sent here!
-    component_adds: {
+    componentadds: {
       digital_adds: [{...}, {...}],
       analog_adds: [{...}],
       i2c_adds: [{...}],
@@ -166,28 +166,30 @@ This signals the device has finished initialization and is ready for normal oper
 
 ## 3. Component Registration Details
 
-### ComponentAdds Message Structure
+### ws.componentadds.Add Message Structure
 
-The `ComponentAdds` message contains separate repeated fields for each component type:
+The `ws.componentadds.Add` message ([componentadds.md](componentadds.md)) contains separate repeated fields for each component type. It is delivered in `checkin.Response.componentadds` during check-in, or at any time via the top-level `ws.signal.BrokerToDevice.componentadds` (e.g. Adafruit IO Autoconfig / magic.json):
 
 ```protobuf
-message ComponentAdds {
-  repeated ws.digital.Add digital_adds    = 1;
-  repeated ws.analog.Add analog_adds      = 2;
-  repeated ws.servo.Add servo_adds            = 3;
-  repeated ws.pwm.Add pwm_adds               = 4;
-  repeated ws.pixels.Add pixels_adds          = 5;
-  repeated ws.ds18x20.Add ds18x20_adds        = 6;
-  repeated ws.uart.Add uart_adds              = 7;
-  repeated ws.i2c.DeviceAddOrReplace i2c_adds = 8;
-  repeated ws.display.Add display_adds        = 9;
+message Add {
+  repeated ws.digital.Add digital_adds     = 1;
+  repeated ws.analog.Add analog_adds       = 2;
+  repeated ws.servo.Add servo_adds         = 3;
+  repeated ws.pwm.Add pwm_adds             = 4;
+  repeated ws.pixels.Add pixels_adds       = 5;
+  repeated ws.ds18x20.Add ds18x20_adds     = 6;
+  repeated ws.uart.Add uart_adds           = 7;
+  repeated ws.i2c.Add i2c_adds             = 8;
+  repeated ws.display.Add display_adds     = 9;
+  repeated ws.expander.Add expander_adds   = 10;
+  repeated ws.telemetry.Add telemetry_adds = 11;
 }
 ```
 
 ### Example: Multiple Components at Check-In
 
 ```protobuf
-component_adds: {
+componentadds: {
   // Digital Output: Status LED
   digital_adds: [
     {
@@ -284,8 +286,9 @@ After initial check-in, components can be added dynamically during operation:
 ### 5.1 Runtime Component Addition vs Check-In
 
 **Difference:**
-- **At Check-In**: Components sent in `component_adds` array during check-in response
+- **At Check-In**: Components sent in `componentadds` array during check-in response
 - **At Runtime**: Components sent as individual B2D messages
+- **At Runtime (bulk)**: Multiple components sent at once via `ws.signal.BrokerToDevice.componentadds` (e.g. Autoconfig / magic.json)
 
 ### 5.2 Digital GPIO Input (Button) - Runtime Addition
 
@@ -664,7 +667,7 @@ sequenceDiagram
     Note over Device: BOOT
 
     Device->>IO: checkin.D2B{request}
-    IO->>Device: checkin.B2D{<br/>  response: {<br/>    component_adds: [BME280, E-Paper, LED]<br/>  }<br/>}
+    IO->>Device: checkin.B2D{<br/>  response: {<br/>    componentadds: [BME280, E-Paper, LED]<br/>  }<br/>}
 
     Device->>BME: Initialize
     Device->>Display: Initialize
