@@ -3,7 +3,7 @@
 // Messages for registering new and existing hardware with the Adafruit.io MQTT Broker
 syntax = "proto3";
 package ws.checkin;
-import "componentadds.proto";
+import "components.proto";
 import "sleep.proto";
 
 /**
@@ -41,7 +41,7 @@ message Response {
   int32 total_gpio_pins               = 2; /** Specifies the number of GPIO pins on the device. */
   int32 total_analog_pins             = 3; /** Specifies the number of analog pins on the device. */
   float reference_voltage             = 4; /** Specifies the hardware's default reference voltage. */
-  ws.componentadds.Add component_adds = 5; /** A list of components to set up and initialize during checkin */
+  ws.components.Add component_adds = 5; /** A list of components to set up and initialize during checkin */
   bool sleep_enabled                  = 6; /** Whether sleep is enabled or not, ignore config if not */
   ws.sleep.SleepConfig sleep_config   = 7; /** Sleep configuration for the device */
 

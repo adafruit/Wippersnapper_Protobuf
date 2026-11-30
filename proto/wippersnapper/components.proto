@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Brent Rubell for Adafruit Industries
 // SPDX-License-Identifier: MIT
-// Messages for adding multiple components at once (Adafruit IO Autoconfig / magic.json, checkin)
+// Messages for bulk component initialization, modification, and teardown.
+// Currently only bulk initialization (Add) is defined; used by Adafruit IO Autoconfig (magic.json) and checkin.
 syntax = "proto3";
-package ws.componentadds;
+package ws.components;
 import "analog.proto";
 import "digital.proto";
 import "display.proto";
@@ -17,6 +18,7 @@ import "uart.proto";
 
 /**
  * BrokerToDevice message envelope
+ * Bulk Modify/Remove payloads may be added here in the future.
  */
 message B2D {
   oneof payload {

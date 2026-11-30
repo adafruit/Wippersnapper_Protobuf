@@ -1,15 +1,15 @@
-# componentadds.proto
+# components.proto
 
-This file defines a message for adding multiple components to a device at once, such as when Adafruit IO's Autoconfig (magic.json) configures a board, or during check-in.
+This file defines the API for bulk component initialization, modification, and teardown. Currently only bulk initialization (`Add`) is defined. It is used when Adafruit IO's Autoconfig (magic.json) configures a board, and during check-in.
 
 ## Architecture Overview
 
-- **B2D (BrokerToDevice)** - Sent via `ws.signal.BrokerToDevice.componentadds` (field 22)
+- **B2D (BrokerToDevice)** - Sent via `ws.signal.BrokerToDevice.components` (field 22)
   - `add` - An `Add` message containing one or more components to initialize
 
 There is no D2B envelope. Each component reports its own result through its module's D2B messages (e.g. `ws.i2c.D2B`, `ws.digital.D2B`).
 
-`ws.componentadds.Add` is also used by `ws.checkin.Response.componentadds` to deliver pre-configured components during check-in.
+`ws.components.Add` is also used by `ws.checkin.Response.component_adds` to deliver pre-configured components during check-in.
 
 ## Message Details
 
@@ -41,7 +41,7 @@ autonumber
 participant IO as Adafruit IO
 participant Device
 
-IO->>Device: ws.signal.BrokerToDevice { componentadds: { add: { ... } } }
+IO->>Device: ws.signal.BrokerToDevice { components: { add: { ... } } }
 Device->>Device: Process digital_adds[]
 Device->>Device: Process analog_adds[]
 Device->>Device: Process i2c_adds[]
@@ -53,7 +53,7 @@ Device->>IO: Per-component D2B responses (if any)
 
 ```
 ws.signal.BrokerToDevice {
-  componentadds: {
+  components: {
     add: {
       digital_adds: [
         { pin: "D13", gpio_direction: D_OUTPUT }
@@ -69,5 +69,5 @@ ws.signal.BrokerToDevice {
 ## Related Documentation
 
 - [signal.md](signal.md) - Top-level message routing
-- [checkin.md](checkin.md) - Check-in, which also carries `ws.componentadds.Add`
+- [checkin.md](checkin.md) - Check-in, which also carries `ws.components.Add`
 - Individual component docs for `Add` message details

@@ -26,13 +26,13 @@ The v2 Check-In API uses message envelopes:
 - **total_gpio_pins** - Number of GPIO pins on the device
 - **total_analog_pins** - Number of analog pins on the device
 - **reference_voltage** - Hardware's default ADC reference voltage
-- **componentadds** - `ws.componentadds.Add` message containing all pre-configured components (see [componentadds.md](componentadds.md))
+- **component_adds** - `ws.components.Add` message containing all pre-configured components (see [components.md](components.md))
 - **sleep_enabled** - Whether sleep mode is enabled
 - **sleep_config** - Sleep configuration (if enabled)
 
 ### Pre-configured Components
 
-Field `componentadds` uses `ws.componentadds.Add`, defined in [componentadds.proto](componentadds.md). It contains separate repeated fields for each component type to initialize during check-in. The same message can also be sent outside of check-in via `ws.signal.BrokerToDevice.componentadds`.
+Field `component_adds` uses `ws.components.Add`, defined in [components.proto](components.md). It contains separate repeated fields for each component type to initialize during check-in. The same message can also be sent outside of check-in via `ws.signal.BrokerToDevice.components`.
 
 Each component's `Add` message may include an optional initial `write` field for setting the component's initial state.
 
@@ -57,7 +57,7 @@ IO->>Storage: Check if hardware definition<br/>exists in Boards repo
 Storage->>IO: Return R_OK<br/>or R_BOARD_NOT_FOUND
 
 IO->>Device: ws.checkin.B2D { response }
-Note over IO,Device: response: R_OK<br/>total_gpio_pins: 20<br/>total_analog_pins: 6<br/>reference_voltage: 3.3<br/>componentadds: { ... }
+Note over IO,Device: response: R_OK<br/>total_gpio_pins: 20<br/>total_analog_pins: 6<br/>reference_voltage: 3.3<br/>component_adds: { ... }
 ```
 
 ### Process: Hardware Configuration
@@ -74,7 +74,7 @@ Device->>Analog IO: Configure total_analog_pins and reference_voltage
 
 ### Process: Component Initialization
 
-The device processes each component list in `componentadds`:
+The device processes each component list in `component_adds`:
 
 ```mermaid
 sequenceDiagram
@@ -110,7 +110,7 @@ ws.checkin.B2D {
     total_gpio_pins: 40,
     total_analog_pins: 10,
     reference_voltage: 3.3,
-    componentadds: {
+    component_adds: {
       digital_adds: [
         { pin: "D13", gpio_direction: D_OUTPUT, write: { pin: "D13", value: ... } }
       ],
