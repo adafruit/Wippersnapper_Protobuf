@@ -44,6 +44,8 @@ enum Type {
   T_TVOC                           = 35; /** Values are in parts per billion (ppb), "${$v} ppb". */
   T_BYTES                          = 36; /** Values are in bytes, "${$v} bytes". */
   T_BOOLEAN                        = 37; /** Values are boolean, "Boolean Value: ${$v}". */
+  T_GAS_CONCENTRATION_PPB          = 38; /** Gas concentration in ppb, gas set by component (e.g. HCHO), "${$v} ppb". */
+  T_GAS_CONCENTRATION_PPM          = 39; /** Gas concentration in ppm, gas set by component (e.g. CO), "${$v} ppm". */
 }
 
 /**
