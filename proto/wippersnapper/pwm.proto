@@ -23,7 +23,7 @@ message B2D {
 message Add {
   string pin       = 1; /** The pin to be attached. */
   int32 frequency  = 2; /** PWM frequency of an analog pin, in Hz. **/
-  int32 resolution = 3; /** The resolution of an analog pin, in bits. **/
+  int32 resolution = 3; /** The hardware PWM resolution of the pin, in bits. Does not change the 0-65535 range of Write.duty_cycle. **/
   bool is_inverted = 4; /** If true, inverts the pin's output (active low). */
   Write write      = 5; /** Optional initial write for a PWM pin, used during check-in. */
 }
@@ -55,7 +55,7 @@ message Modify {
 message Write {
   string pin         = 1; /** The pin to write to. */
   oneof payload {
-    int32 duty_cycle = 2; /** The desired duty cycle (range is from 0 to (2 ** duty_resolution)). **/
+    int32 duty_cycle = 2; /** The desired duty cycle, from 0 (0%) to 65535 (100%), independent of the pin's resolution. The device scales this value to the pin's configured resolution. **/
     int32 frequency  = 3; /** The desired PWM frequency, in Hz. **/
   }
 }
