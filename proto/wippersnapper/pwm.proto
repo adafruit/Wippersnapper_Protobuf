@@ -55,7 +55,12 @@ message Modify {
 message Write {
   string pin         = 1; /** The pin to write to. */
   oneof payload {
-    int32 duty_cycle = 2; /** The desired duty cycle, from 0 (0%) to 65535 (100%), independent of the pin's resolution. The device scales this value to the pin's configured resolution. Values outside this range are clamped by the device. **/
+    /**
+    * The desired duty cycle, from 0 (0%) to 65535 (100%), independent of the pin's resolution.
+    * The device scales this value to the pin's configured resolution.
+    * Values outside this range are clamped by the device.
+    */
+    int32 duty_cycle = 2;
     int32 frequency  = 3; /** The desired PWM frequency, in Hz. **/
   }
 }
