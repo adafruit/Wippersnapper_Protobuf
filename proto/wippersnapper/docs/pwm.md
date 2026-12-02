@@ -40,7 +40,7 @@ Attaches a PWM pin. On ESP32, this attaches a pin to a LEDC channel/timer group.
 Writes either a duty cycle or frequency (mutually exclusive via oneof):
 
 - **pin** - The pin to write to
-- **duty_cycle** - The desired duty cycle, from 0 (0%) to 65535 (100%), independent of the pin's resolution. The device scales this value to the pin's configured resolution.
+- **duty_cycle** - The desired duty cycle, from 0 (0%) to 65535 (100%), independent of the pin's resolution. The device scales this value to the pin's configured resolution. Values outside this range are clamped by the device.
 - **frequency** - Frequency in Hz (duty cycle fixed at 50%)
 
 ### Added (response)
@@ -106,7 +106,7 @@ Device->>IO: ws.pwm.D2B { added }
 Note over IO, Device: pin: "D5"<br/>did_attach: true
 
 IO->>Device: ws.pwm.B2D { write }
-Note over IO, Device: pin: "D5"<br/>duty_cycle: 32768 (from feed's last_value)
+Note over IO, Device: pin: "D5"<br/>duty_cycle: 32896 (feed's last_value 128 × 257)
 ```
 
 ### Create: Piezo Buzzer
