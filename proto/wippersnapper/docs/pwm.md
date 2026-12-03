@@ -40,7 +40,7 @@ Attaches a PWM pin. On ESP32, this attaches a pin to a LEDC channel/timer group.
 Writes either a duty cycle or frequency (mutually exclusive via oneof):
 
 - **pin** - The pin to write to
-- **duty_cycle** - Duty cycle value (range 0 to 2^resolution)
+- **duty_cycle** - The desired duty cycle, from 0 (0%) to 65535 (100%), independent of the pin's resolution. The device scales this value to the pin's configured resolution. Adafruit IO sends the feed value as-is without scaling it. Values below 0 are treated as 0%, and values of 65535 or more as 100%.
 - **frequency** - Frequency in Hz (duty cycle fixed at 50%)
 
 ### Added (response)
@@ -69,7 +69,7 @@ Note over IO, Device: pin: "D5"<br/>did_attach: true
 sequenceDiagram
 autonumber
 IO->>Device: ws.pwm.B2D { write }
-Note over IO, Device: pin: "D5"<br/>duty_cycle: 128
+Note over IO, Device: pin: "D5"<br/>duty_cycle: 32768
 ```
 
 ### Update: Dimmable LED
@@ -106,7 +106,7 @@ Device->>IO: ws.pwm.D2B { added }
 Note over IO, Device: pin: "D5"<br/>did_attach: true
 
 IO->>Device: ws.pwm.B2D { write }
-Note over IO, Device: pin: "D5"<br/>duty_cycle: 128 (from feed's last_value)
+Note over IO, Device: pin: "D5"<br/>duty_cycle: 32768 (feed's last_value, sent as-is)
 ```
 
 ### Create: Piezo Buzzer
