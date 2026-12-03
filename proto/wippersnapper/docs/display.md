@@ -254,7 +254,17 @@ Display->>Device: Display removed
 
 ## Content Types for Write
 
-The `Write` message supports a single content type:
+`Write` carries its content in a `oneof content`, so more content types can be
+added later. Today it has a single type:
+
+```protobuf
+message Write {
+  InterfaceDescriptor descriptor = 1;  // Which display to write to
+  oneof content {
+    string message = 2;                // Monospace text message
+  }
+}
+```
 
 ### Text Message
 
