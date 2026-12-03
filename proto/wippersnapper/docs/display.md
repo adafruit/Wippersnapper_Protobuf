@@ -161,23 +161,10 @@ Used for TFT, OLED, TTL RGB666, i8080, and DSI displays:
 * **rotation** - Display rotation (0-3)
 * **text_size** - Text scale factor
 
-## Backlight Configuration
+## Backlights and Power Rails
 
-Backlight control is configured in the `Add` message via a `BacklightConfig` field. It supports two modes:
-
-```protobuf
-message BacklightConfig {
-  oneof backlight_add {
-    ws.digital.Add backlight_digital = 1;  // On/off backlight via digital pin
-    ws.pwm.Add backlight_pwm           = 2;  // Dimmable backlight via PWM pin
-  }
-}
-```
-
-- **Digital backlight**: Simple on/off control using a DigitalIO pin. Control is sent via standard `DigitalIO.Write` messages.
-- **PWM backlight**: Variable brightness control using a PWM pin. Control is sent via standard `PWM.Write` messages.
-
-The backlight pin is configured at display add time (check-in) and then controlled independently through the respective DigitalIO or PWM write paths.
+Display messages do not configure backlights or panel power-enable rails.
+Drive those pins as their own `digital` or `pwm` components.
 
 ## Sequence Diagrams
 
@@ -194,7 +181,7 @@ participant Display as Display Controller
 participant Driver as Display Driver
 
 IO->>Device: B2D { Add }
-Note over IO,Device: type: DISPLAY_CLASS_EPD<br/>driver: "UC8179"<br/>panel: "5.83-648x480-mono"<br/>spi: {spi, pin_dc, pin_busy}<br/>config_epd: {mode, properties}<br/>backlight: {backlight_pwm: {...}}
+Note over IO,Device: type: DISPLAY_CLASS_EPD<br/>driver: "UC8179"<br/>panel: "5.83-648x480-mono"<br/>spi: {spi, pin_dc, pin_busy}<br/>config_epd: {mode, properties}
 
 Device->>Display: Initialize Display Controller
 Display->>Driver: Load driver and configure
@@ -333,7 +320,7 @@ B2D {
 }
 ```
 
-### Example 2: TFT Display (ST7789) with PWM Backlight
+### Example 2: TFT Display (ST7789)
 
 ```
 B2D {
@@ -356,13 +343,6 @@ B2D {
       height: 135,
       rotation: 1,
       text_size: 2
-    },
-    backlight: {
-      backlight_pwm: {
-        pin: "D45",
-        frequency: 1000,
-        duty_cycle: 65535
-      }
     }
   }
 }
@@ -491,5 +471,3 @@ Choose text_size based on display resolution:
 
 - [spi.proto](spi.md) - Shared SPI bus and device pin configuration
 - [i2c.proto](i2c.md) - For I2C-connected display device descriptors
-- [pwm.proto](pwm.md) - For PWM backlight control
-- [digital.proto](digital.md) - For digital backlight control

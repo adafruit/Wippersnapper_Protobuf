@@ -5,8 +5,6 @@
 syntax = "proto3";
 package ws.display;
 import "i2c.proto";
-import "pwm.proto";
-import "digital.proto";
 import "spi.proto";
 
 // ============================================================================
@@ -163,19 +161,6 @@ message DsiInterfaceDescriptor {
   string pin_rst  = 2; /** GPIO pin for display panel reset. */
 }
 
-/**
- * BacklightConfig configures the display backlight.
- * Shared across any display type with a controllable backlight
- * (TFT, DSI, Character LCD with RGB backlight, etc.).
- */
-message BacklightConfig {
-  oneof backlight_add {
-    ws.digital.Add backlight_digital   = 1; /** Optional digital pin configuration for backlight control, used during check-in. */
-    ws.pwm.Add backlight_pwm           = 2; /** Optional PWM configuration for backlight control, used during check-in. */
-  }
-   // comes via DigitalIO.Add.Write
-}
-
 /** Interface Descriptor: Pin or Data Bus info (unique descriptor) */
 message InterfaceDescriptor {
   oneof descriptor {
@@ -227,10 +212,6 @@ message Add {
     DisplayProperties config_display = 9; /** Configuration for Generic display (w/h/r/txtSz). */
   }
   Write write               = 10; /** Optional initial write for a display, used during check-in. */
-  BacklightConfig backlight = 11; /** Optional backlight configuration (shared across display types). */
-  ws.digital.Add power      = 12; /** Optional prerequisite digital output (e.g. a panel power-enable
-                                      rail on boards like the LilyGo T-Display-S3), configured before
-                                      display init. Supports is_inverted + an initial write. */
 }
 
 /**
