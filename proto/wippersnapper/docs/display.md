@@ -63,35 +63,24 @@ Drivers are specified as strings (no proto recompilation needed to add new ones)
 | **MCP23008** | I2C GPIO expander for LCD |
 | **PCF8574** | I2C to parallel expander for LCD |
 
-## Message Envelopes (B2D / D2B)
+## Message Envelope (B2D)
 
-All display messages are wrapped in envelope messages that include the display instance name.
-
-### BrokerToDevice (B2D)
+All display messages from the broker are wrapped in the `B2D` envelope:
 
 ```protobuf
 message B2D {
-  string name = 1;       // Unique instance identifier
   oneof payload {
-    Add add       = 2;   // Add or replace a display
-    Remove remove = 3;   // Remove a display
-    Write write   = 4;   // Write content to a display
+    Add add       = 1;   // Add or replace a display
+    Remove remove = 2;   // Remove a display
+    Write write   = 3;   // Write content to a display
+    Modify modify = 4;   // Remove + Add in one message
   }
 }
 ```
 
-### DeviceToBroker (D2B)
-
-```protobuf
-message D2B {
-  string name        = 1;  // Unique instance identifier
-  bool did_succeed   = 2;  // Whether the operation succeeded
-  oneof payload {
-    AddedOrReplaced added_or_replaced = 3;
-    Removed removed                   = 4;
-  }
-}
-```
+Only `Add` carries the display's component `name`. `Remove` and `Write` identify
+the display by its `InterfaceDescriptor` (the same descriptor sent in `Add.interface_type`),
+which is unique per display on a device.
 
 ## Display Properties
 
@@ -203,7 +192,7 @@ participant Device as WipperSnapper Device
 participant Display as Display Controller
 participant Driver as Display Driver
 
-IO->>Device: B2D { name, Add }
+IO->>Device: B2D { Add }
 Note over IO,Device: type: DISPLAY_CLASS_EPD<br/>driver: "UC8179"<br/>panel: "5.83-648x480-mono"<br/>spi: {spi, pin_dc, pin_busy}<br/>config_epd: {mode, properties}<br/>backlight: {backlight_pwm: {...}}
 
 Device->>Display: Initialize Display Controller
@@ -212,10 +201,10 @@ Driver->>Display: Driver ready
 
 alt Configuration successful
     Display->>Device: Display configured
-    Device->>IO: D2B { name, did_succeed: true, AddedOrReplaced }
+    Device->>IO: Display ready
 else Configuration failed
     Display->>Device: Error details
-    Device->>IO: D2B { name, did_succeed: false }
+    Device->>IO: Error
 end
 ```
 
@@ -231,8 +220,8 @@ participant Device as WipperSnapper Device
 participant Display as Display Controller
 participant Driver as Display Driver
 
-IO->>Device: B2D { name, Write }
-Note over IO,Device: message: "Hello World"
+IO->>Device: B2D { Write }
+Note over IO,Device: descriptor: {spi: {...}}<br/>message: "Hello World"
 
 Device->>Display: Forward text content
 Display->>Driver: Render text with text_size
@@ -252,14 +241,14 @@ participant Device as WipperSnapper Device
 participant Display as Display Controller
 participant Driver as Display Driver
 
-IO->>Device: B2D { name, Remove }
+IO->>Device: B2D { Remove }
+Note over IO,Device: descriptor: {spi: {...}}
 
 Device->>Display: Deinitialize display
 Display->>Driver: Cleanup and release resources
 Driver->>Display: Resources freed
 
 Display->>Device: Display removed
-Device->>IO: D2B { name, did_succeed: true, Removed }
 ```
 
 ## Content Types for Write
@@ -307,8 +296,8 @@ E-Paper displays retain their image without power, making them ideal for:
 
 ```
 B2D {
-  name: "weather-display",
   add: {
+    name: "weather-display",
     type: DISPLAY_CLASS_EPD,
     driver: "UC8179",
     panel: "5.83-648x480-mono",
@@ -337,8 +326,8 @@ B2D {
 
 ```
 B2D {
-  name: "status-screen",
   add: {
+    name: "status-screen",
     type: DISPLAY_CLASS_TFT,
     driver: "ST7789",
     spi: {
@@ -372,8 +361,8 @@ B2D {
 
 ```
 B2D {
-  name: "status-display",
   add: {
+    name: "status-display",
     type: DISPLAY_CLASS_OLED,
     driver: "SSD1306",
     panel: "128x64",
@@ -393,8 +382,8 @@ B2D {
 
 ```
 B2D {
-  name: "clock-display",
   add: {
+    name: "clock-display",
     type: DISPLAY_CLASS_LED_BACKPACK,
     driver: "HT16K33",
     panel: "4digit-7seg",
@@ -413,8 +402,8 @@ B2D {
 
 ```
 B2D {
-  name: "info-display",
   add: {
+    name: "info-display",
     type: DISPLAY_CLASS_CHAR_LCD,
     driver: "PCF8574",
     panel: "16x2",
@@ -433,8 +422,10 @@ B2D {
 
 ```
 B2D {
-  name: "clock-display",
   write: {
+    descriptor: {
+      i2c: { ... }   // the same descriptor the display was added with
+    },
     message: "12:34"
   }
 }
@@ -446,8 +437,8 @@ The `Add` message supports an optional `write` field for initial display content
 
 ```
 B2D {
-  name: "status-screen",
   add: {
+    name: "status-screen",
     type: DISPLAY_CLASS_TFT,
     driver: "ST7789",
     spi: { ... },
