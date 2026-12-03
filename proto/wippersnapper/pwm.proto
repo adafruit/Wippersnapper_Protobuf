@@ -50,7 +50,7 @@ message Modify {
 * Write represents writing to a pin either:
 * - a duty cycle (frequency is fixed) This is used for controlling LEDs.
 * - a frequency in Hz (duty cycle fixed at 50%) This is used for playing tones using a piezo buzzer or speaker
-* Adafruit IO scales feed values to the 0-65535 range before sending duty_cycle.
+* Adafruit IO sends the feed value as duty_cycle without scaling it.
 */
 message Write {
   string pin         = 1; /** The pin to write to. */
@@ -58,7 +58,7 @@ message Write {
     /**
     * The desired duty cycle, from 0 (0%) to 65535 (100%), independent of the pin's resolution.
     * The device scales this value to the pin's configured resolution.
-    * Values outside this range are clamped by the device.
+    * Values below 0 are treated as 0%, and values of 65535 or more as 100%.
     */
     int32 duty_cycle = 2;
     int32 frequency  = 3; /** The desired PWM frequency, in Hz. **/
