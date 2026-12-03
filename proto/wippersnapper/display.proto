@@ -249,8 +249,12 @@ message Modify {
 
 /**
  * Write writes content to a display.
+ * The content is a oneof so other content types (e.g. images) can be added later
+ * without changing the meaning of existing fields. Text is the only type for now.
  */
 message Write {
   InterfaceDescriptor descriptor = 1; /** Unique descriptor of the display to write to. */
-  string message = 2;                 /** Monospace text message */
+  oneof content {
+    string message = 2;               /** Monospace text message */
+  }
 }
