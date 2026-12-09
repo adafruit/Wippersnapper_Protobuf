@@ -16,7 +16,7 @@ ws.display.SpiDescriptor.pin_rst             max_size:16
 ws.display.SpiDescriptor.pin_sram_cs         max_size:16
 ws.display.SpiDescriptor.pin_busy            max_size:6
 
-# Parallel data pins, shared by i8080 / RGB.
+# Parallel data pins, shared by i8080 / RGB / M6800.
 # Native GPIOs only, so 6 chars like the SPI pins. 16 lines covers i8080-16 and RGB565
 # (the widest bus current hardware uses); RGB666/RGB888 need max_count raised to 18/24.
 ws.display.ParallelPinDescriptor.pins        max_count:16
@@ -34,6 +34,10 @@ ws.display.RgbDescriptor.pin_vsync           max_size:6
 ws.display.RgbDescriptor.pin_hsync           max_size:6
 ws.display.RgbDescriptor.pin_pclk            max_size:6
 ws.display.RgbDescriptor.pin_rst             max_size:16
+
+ws.display.M6800Descriptor.pin_rs            max_size:6
+ws.display.M6800Descriptor.pin_en            max_size:6
+ws.display.M6800Descriptor.pin_rw            max_size:6
 
 ws.display.DsiDescriptor.pin_rst             max_size:16
 

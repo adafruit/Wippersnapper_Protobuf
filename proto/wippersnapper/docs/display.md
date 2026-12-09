@@ -19,6 +19,7 @@ The v2 Display API supports a wide variety of display technologies and connectio
 - **Parallel RGB (dot-clock)** - 16/18/24-bit parallel RGB panels (Qualia ESP32-S3, ESP32-S31 Korvo)
 - **i8080** - 8- or 16-bit parallel Intel 8080 bus (T-Display-S3, Memento, external parallel TFTs)
 - **DSI** - MIPI Display Serial Interface for high-resolution displays (e.g., ESP32-P4)
+- **M6800 parallel** - HD44780 character LCDs wired directly (no I2C backpack)
 
 ## Supported Display Drivers
 
@@ -62,6 +63,7 @@ Drivers are specified as strings (no proto recompilation needed to add new ones)
 |--------|-------------|
 | **MCP23008** | I2C GPIO expander for LCD |
 | **PCF8574** | I2C to parallel expander for LCD |
+| **HD44780** | Direct parallel connection (no backpack), uses the `m6800` descriptor |
 
 ## Message Envelope (B2D)
 
@@ -109,6 +111,7 @@ message Descriptor {
     RgbDescriptor rgb     = 3;
     I8080Descriptor i8080 = 4;
     DsiDescriptor dsi     = 5;
+    M6800Descriptor m6800 = 6;
   }
 }
 ```
@@ -141,7 +144,7 @@ message ParallelPinDescriptor {
 ```
 
 * **Order** - least-significant line first: `pins[0]` is D0.
-* **Width** - the number of entries is the bus width (i8080: 8 or 16; RGB: 16, 18 or 24).
+* **Width** - the number of entries is the bus width (i8080: 8 or 16; RGB: 16, 18 or 24; M6800: 8, or 4 for 4-bit mode).
 * **Empty** - use the board definition's built-in panel pins (see below).
 * **Native GPIOs only** - data lines and strobes must not be IO-expander pins. Only `pin_rst` may be an expander pin.
 * **Limit** - nanopb `max_count` is 16 for now, which covers i8080-16 and RGB565. RGB666 (18) and RGB888 (24) need it raised.
@@ -169,6 +172,16 @@ Parallel RGB "dot-clock" panels (Qualia ESP32-S3, ESP32-S31 Korvo). Replaces the
 * **pin_rst** - Panel reset (**optional**; unset if not wired). May be an IO-expander pin.
 
 Porch and sync timings are not carried in the descriptor. Firmware selects them from `Add.panel`.
+
+### M6800 Configuration (`M6800Descriptor`)
+
+Motorola 6800-style parallel bus, as used by HD44780-compatible character LCDs wired
+directly (no I2C backpack). `Add.driver` is `"HD44780"`; `config_char_lcd` sets rows and columns as for the I2C backpacks.
+
+* **data_bus** - `ParallelPinDescriptor` with 8 lines (D0..D7), or 4 lines for 4-bit mode (the panel's D4..D7, ascending)
+* **pin_rs** - Register select
+* **pin_en** - Enable strobe
+* **pin_rw** - Read/write (**optional**; unset if tied to ground, i.e. write-only)
 
 ### DSI Configuration (`DsiDescriptor`)
 
@@ -554,6 +567,26 @@ B2D {
       dsi: { bus: 0 }
     },
     config_display: { width: 1024, height: 600 }
+  }
+}
+```
+
+### Example 11: 16x2 HD44780 character LCD (M6800, 4-bit mode)
+
+```
+B2D {
+  add: {
+    name: "lcd-16x2",
+    type: DC_CHAR_LCD,
+    driver: "HD44780",
+    descriptor: {
+      m6800: {
+        data_bus: { pins: ["D5", "D4", "D3", "D2"] },   // panel D4..D7
+        pin_rs: "D7",
+        pin_en: "D6"
+      }
+    },
+    config_char_lcd: { rows: 2, columns: 16 }
   }
 }
 ```
