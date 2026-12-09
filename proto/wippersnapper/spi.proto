@@ -8,10 +8,8 @@ package ws.spi;
 
 /** SPI device configuration — bus selection and pin assignments. */
 message Descriptor {
-  string pin_mosi = 1; /** Pin for MOSI */
-  string pin_sck  = 2; /** Pin for SCK */
-  string pin_miso = 3; /** Pin for MISO */
-  oneof cs {
-    string pin_cs = 4; /** Pin for Chip Select (optional on some components) */
-  }
+  string pin_sck           = 1; /** Pin for SCK */
+  optional string pin_mosi = 2; /** Pin for MOSI */
+  optional string pin_miso = 3; /** Pin for MISO */
+  optional string pin_cs   = 4; /** Pin for Chip Select (optional on some components) */
 }

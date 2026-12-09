@@ -119,11 +119,11 @@ message CharLcdConfig {
  * are left empty for TFT panels.
  */
 message SpiDescriptor {
-  ws.spi.Descriptor spi = 1; /** SPI bus + standard pins (MOSI/SCK/MISO/CS). */
-  string pin_dc       = 2; /** Pin for data/command */
-  string pin_rst      = 3; /** Optional reset pin; empty if not wired (eInk Feather Friend self-resets). May be an expander pin. */
-  string pin_sram_cs  = 4; /** Pin for SRAM chip select (EPD only, if required; empty for TFT). May be an expander pin. */
-  string pin_busy     = 5; /** Pin for busy signal (EPD only, if required; empty for TFT). */
+  ws.spi.Descriptor spi   = 1; /** SPI bus + standard pins (MOSI/SCK/MISO/CS). */
+  string pin_dc           = 2; /** Pin for data/command */
+  string pin_sram_cs      = 3; /** Pin for SRAM chip select (EPD only, if required; empty for TFT). May be an expander pin. */
+  string pin_busy         = 4; /** Pin for busy signal (EPD only, if required; empty for TFT). */
+  optional string pin_rst = 5; /** Optional reset pin; empty if not wired (eInk Feather Friend self-resets). May be an expander pin. */
 }
 
 /** TTL RGB666 pin configuration for parallel RGB displays. */
