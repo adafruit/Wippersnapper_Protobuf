@@ -16,31 +16,30 @@ ws.display.SpiDescriptor.pin_rst             max_size:16
 ws.display.SpiDescriptor.pin_sram_cs         max_size:16
 ws.display.SpiDescriptor.pin_busy            max_size:6
 
-ws.display.TtlRgb666Descriptor.pin_r0            max_size:6
-ws.display.TtlRgb666Descriptor.pin_r1            max_size:6
-ws.display.TtlRgb666Descriptor.pin_r2            max_size:6
-ws.display.TtlRgb666Descriptor.pin_g0            max_size:6
-ws.display.TtlRgb666Descriptor.pin_g1            max_size:6
-ws.display.TtlRgb666Descriptor.pin_g2            max_size:6
-ws.display.TtlRgb666Descriptor.pin_b0            max_size:6
-ws.display.TtlRgb666Descriptor.pin_b1            max_size:6
-ws.display.TtlRgb666Descriptor.pin_b2            max_size:6
+# Parallel data pins, shared by i8080 / RGB / M6800.
+# Native GPIOs only, so 6 chars like the SPI pins. 16 lines covers i8080-16 and RGB565
+# (the widest bus current hardware uses); RGB666/RGB888 need max_count raised to 18/24.
+ws.display.ParallelPinDescriptor.pins        max_count:16
+ws.display.ParallelPinDescriptor.pins        max_size:6
 
-ws.display.I8080Descriptor.pin_d0                max_size:6
-ws.display.I8080Descriptor.pin_d1                max_size:6
-ws.display.I8080Descriptor.pin_d2                max_size:6
-ws.display.I8080Descriptor.pin_d3                max_size:6
-ws.display.I8080Descriptor.pin_d4                max_size:6
-ws.display.I8080Descriptor.pin_d5                max_size:6
-ws.display.I8080Descriptor.pin_d6                max_size:6
-ws.display.I8080Descriptor.pin_d7                max_size:6
-ws.display.I8080Descriptor.pin_cs                max_size:6
-ws.display.I8080Descriptor.pin_dc                max_size:6
-ws.display.I8080Descriptor.pin_rst               max_size:6
-ws.display.I8080Descriptor.pin_write             max_size:6
-ws.display.I8080Descriptor.pin_read              max_size:6
+# Strobes and sync lines are timing-sensitive native GPIOs (6); pin_rst may be an expander pin (16).
+ws.display.I8080Descriptor.pin_dc            max_size:6
+ws.display.I8080Descriptor.pin_wr            max_size:6
+ws.display.I8080Descriptor.pin_rd            max_size:6
+ws.display.I8080Descriptor.pin_cs            max_size:6
+ws.display.I8080Descriptor.pin_rst           max_size:16
 
-ws.display.DsiDescriptor.pin_rst            max_size:6
+ws.display.RgbDescriptor.pin_de              max_size:6
+ws.display.RgbDescriptor.pin_vsync           max_size:6
+ws.display.RgbDescriptor.pin_hsync           max_size:6
+ws.display.RgbDescriptor.pin_pclk            max_size:6
+ws.display.RgbDescriptor.pin_rst             max_size:16
+
+ws.display.M6800Descriptor.pin_rs            max_size:6
+ws.display.M6800Descriptor.pin_en            max_size:6
+ws.display.M6800Descriptor.pin_rw            max_size:6
+
+ws.display.DsiDescriptor.pin_rst             max_size:16
 
 # Write message
 ws.display.Write.message                        max_size:1024
